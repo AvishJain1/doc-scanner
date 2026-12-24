@@ -1,0 +1,20 @@
+// Line icons, drawn on a 24px grid. ui.js adds the <svg> wrapper.
+export const ICONS = {
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  left: '<path d="M15 5l-7 7 7 7"/>',
+  right: '<path d="M9 5l7 7-7 7"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+  trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
+  edit: '<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/>',
+  more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4 3.5 3 3-2.5 5 4"/>',
+  camera: '<path d="M4 7.5h4L9.5 5h5L16 7.5h4v11.5H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  rotate: '<path d="M19.5 12a7.5 7.5 0 11-2.3-5.4L20 9.5M20 4v5.5h-5.5"/>',
+  share: '<path d="M12 15V3.5M8 7l4-4 4 4M6 11H5v9.5h14V11h-1"/>',
+  pdf: '<path d="M6 3.5h8l4.5 4.5v12.5H6zM14 3.5V8h4.5M12 11v6M9.5 14.5L12 17l2.5-2.5"/>',
+  hand: '<path d="M8 12V6.5a1.5 1.5 0 013 0V11 5a1.5 1.5 0 013 0v6-4.5a1.5 1.5 0 013 0V15c0 3.5-2 6-5.5 6-3 0-4.5-1.5-6-4.5L4 13.5c-.6-1.4 1.2-2.3 2.1-1.2z"/>',
+  text: '<path d="M5 7V5h14v2M12 5v14M9.5 19h5"/>',
+  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+};
