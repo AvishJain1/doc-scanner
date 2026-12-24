@@ -45,7 +45,7 @@ Scanner apps ask you to upload your bank letters, then put a watermark on them. 
 - `js/detect.js` finds the page. It tries several outlines, some from edges and some from brightness, cuts each down to four corners, then moves each side onto the sharpest edge nearby so soft shadows don't fool it. The best-supported outline wins.
 - `js/geometry.js` has the perspective sums. The page's real proportions come from its four corners, using the method in Zhang and He's whiteboard-scanning paper.
 - `js/filters.js` estimates how bright the paper is across the page and divides it out. Black and white compares each pixel with the average around it.
-- `js/pdf.js` writes the PDF by hand in about 50 lines.
+- `js/pdf.js` writes the PDF by hand in a few dozen lines.
 - `js/worker.js` runs all of that off the main thread.
 
 The tests make up photos, tilted, angled, dim, faint and dark on light, and check that every corner is found to within 2% of the picture's width.
