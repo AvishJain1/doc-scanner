@@ -16,5 +16,7 @@ export const ICONS = {
   pdf: '<path d="M6 3.5h8l4.5 4.5v12.5H6zM14 3.5V8h4.5M12 11v6M9.5 14.5L12 17l2.5-2.5"/>',
   hand: '<path d="M8 12V6.5a1.5 1.5 0 013 0V11 5a1.5 1.5 0 013 0v6-4.5a1.5 1.5 0 013 0V15c0 3.5-2 6-5.5 6-3 0-4.5-1.5-6-4.5L4 13.5c-.6-1.4 1.2-2.3 2.1-1.2z"/>',
   text: '<path d="M5 7V5h14v2M12 5v14M9.5 19h5"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V4H4v12h4"/>',
   fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  group: '<path d="M8 8h5v5H8zM12 12h5v5h-5z"/><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>',
 };

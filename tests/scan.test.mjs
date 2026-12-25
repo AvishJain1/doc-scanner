@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { tidy, plainText } from '../js/ocr.js';
 import { inflateSync, deflateSync } from 'node:zlib';
 import { homography, project, order, convex, paperRatio, outSize, warp, rotate, dist, area } from '../js/geometry.js';
 import { detect, hull, toQuad } from '../js/detect.js';
@@ -55,3 +56,14 @@ test('the PDF is well formed: every offset points at its object', () => {
   const at = t.indexOf('stream\n', t.indexOf('/FlateDecode')) + 7; assert.deepEqual([...inflateSync(pdf.subarray(at, at + bits.length))], [128, 0]);
 });
 test('pages sit centred on the paper, sideways when they are wide', () => { const l = layout(2000, 1000, 'a4'); assert.ok(l.page[0] > l.page[1]); near(l.at[1] * 2 + l.at[3], l.page[1], 1e-6); assert.deepEqual(layout(100, 200, 'fit').page.map(Math.round), [421, 842]); });
+
+test('words are laid invisibly over the picture, and only when there are some', () => {
+  const lines = [{ start: true, words: [{ t: 'Café', x: 10, y: 20, w: 40, h: 10 }, { t: '“Hi”', x: 60, y: 20, w: 30, h: 10 }] }]; const t = Buffer.from(makePdf([{ w: 100, h: 100, jpeg: new Uint8Array([255, 216]), lines }, { w: 10, h: 10, jpeg: new Uint8Array([255, 216]), lines: [] }], { paper: 'fit' })).toString('latin1');
+  assert.ok(t.includes('3 Tr') && t.includes('<436166e920> Tj') && t.includes('<9348699420> Tj')); assert.equal(t.split('/BaseFont').length, 2); assert.equal(t.split('/Font <<').length, 2); const start = Number(t.match(/startxref\n(\d+)/)[1]); [...t.slice(start).matchAll(/(\d{10}) 00000 n /g)].forEach((m, i) => assert.ok(t.slice(Number(m[1])).startsWith(`${i + 1} 0 obj`)));
+  for (const m of t.matchAll(/\/Length (\d+) >>\nstream\n/g)) assert.equal(t.slice(m.index + m[0].length + Number(m[1])).slice(0, 10), '\nendstream');
+});
+test('reader output becomes tidy lines and text', () => {
+  const w = (text, confidence = 90) => ({ text, confidence, bbox: { x0: 1, y0: 2, x1: 5, y1: 8 } }); const blocks = [{ paragraphs: [{ lines: [{ words: [w('Dear'), w('you')] }, { words: [w('~', 5)] }] }, { lines: [{ words: [w('Bye')] }] }] }]; const l = tidy(blocks);
+  assert.equal(plainText(l), 'Dear you\n\nBye'); assert.deepEqual(l[0].words[0], { t: 'Dear', x: 1, y: 2, w: 4, h: 6 }); assert.deepEqual(tidy(null), []); assert.equal(plainText(null), '');
+});
+test('the text reader ships with its licences', async () => { const { existsSync } = await import('node:fs'); for (const f of ['tesseract.esm.min.js', 'worker.min.js', 'tesseract-core-simd-lstm.wasm.js', 'eng.traineddata.gz', 'LICENSE-APACHE-2.0.txt', 'README.md']) assert.ok(existsSync(new URL(`../vendor/ocr/${f}`, import.meta.url)), f); });

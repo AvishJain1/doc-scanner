@@ -3,6 +3,7 @@ import { openDb } from './idb.js';
 import { uid, toKey, prettyDate, clamp } from './dates.js';
 import { MODES } from './filters.js';
 import { makePdf } from './pdf.js';
+import { read, plainText } from './ocr.js';
 import { convex, dist } from './geometry.js';
 import { samplePhoto } from './sample.js';
 
@@ -29,7 +30,7 @@ const urls = new Map();
 const url = (p, k) => { const key = `${p.id}${k}${p.rev}`; if (!urls.has(key)) urls.set(key, URL.createObjectURL(p[k])); return urls.get(key); };
 const freeUrls = () => { urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); };
 const newDoc = async () => { const d = { id: uid(), name: `Scan ${new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}`, created: Date.now(), pages: [] }; const same = [...docs.values()].filter((x) => x.name === d.name || x.name.startsWith(`${d.name} (`)).length; if (same) d.name += ` (${same + 1})`; await saveDoc(d); navigator.storage?.persist?.(); return d; };
-async function develop(p) { const r = await call('process', { source: p.src, quad: p.quad, mode: p.mode, tone: p.tone, rot: p.rot }); Object.assign(p, r, { rev: (p.rev || 0) + 1 }); await savePage(p); return p; }
+async function develop(p) { const r = await call('process', { source: p.src, quad: p.quad, mode: p.mode, tone: p.tone, rot: p.rot }); Object.assign(p, r, { rev: (p.rev || 0) + 1, lines: null }); await savePage(p); return p; }
 /** Take a photo in: tidy it, find the page, flatten it, add it to the document. */
 async function addPhoto(d, blob, quad) {
   const { blob: src } = await call('prepare', { source: blob });
@@ -55,13 +56,13 @@ const PICTURE = '<svg viewBox="0 0 260 340" aria-hidden="true"><path d="M20 20h1
 let find = '';
 function library() {
   const list = [...docs.values()].sort((a, b) => b.updated - a.updated);
-  const draw = () => list.filter((d) => d.name.toLowerCase().includes(find.toLowerCase())).map((d) => { const p = pages.get(d.pages[0]); return h`<a class="doc" href="#/d/${d.id}"><div class="stack"><div>${d.pages.length > 2 ? raw('<i class="under u2"></i>') : ''}${d.pages.length > 1 ? raw('<i class="under u1"></i>') : ''}${p ? h`<img src="${url(p, 'thumb')}" alt="">` : ''}</div></div><b>${d.name}</b><small>${plural(d.pages.length, 'page')}, ${prettyDate(toKey(new Date(d.updated)))}</small></a>`; });
+  const draw = () => list.filter((d) => `${d.name} ${d.pages.map((id) => plainText(pages.get(id)?.lines)).join(' ')}`.toLowerCase().includes(find.trim().toLowerCase())).map((d) => { const p = pages.get(d.pages[0]); return h`<a class="doc" href="#/d/${d.id}"><div class="stack"><div>${d.pages.length > 2 ? raw('<i class="under u2"></i>') : ''}${d.pages.length > 1 ? raw('<i class="under u1"></i>') : ''}${p ? h`<img src="${url(p, 'thumb')}" alt="">` : ''}</div></div><b>${d.name}</b><small>${plural(d.pages.length, 'page')}, ${prettyDate(toKey(new Date(d.updated)))}</small></a>`; });
   render(app, h`<div class="shell"><header class="top"><a class="brand" href="#/">Flatbed</a>${list.length > 5 ? h`<input type="search" id="find" value="${find}" placeholder="Search" aria-label="Search scans" style="width:180px">` : ''}${list.length ? h`<button class="btn" data-do="import" aria-label="Import">${icon('image')}<span class="lbl">Import</span></button><button class="btn primary" data-do="scan">${icon('camera')}Scan</button>` : ''}<button class="icon-btn" data-do="settings" aria-label="Settings" title="Settings">${icon('gear')}</button></header>
     <main class="bed">${ruler()}${list.length ? h`<div class="docs">${draw()}</div>` : h`<div class="empty"><h1>Lay something on the glass.</h1><p>Take a photo of a letter, receipt or form. Flatbed finds the page, straightens it, removes the shadows and makes a PDF. Nothing leaves your device.</p><div class="row wrap"><button class="btn primary" data-do="scan">${icon('camera')}Scan</button><button class="btn" data-do="import">${icon('image')}Import photos</button><button class="btn" data-do="sample">Try a sample</button></div></div>${raw(PICTURE)}`}</main></div>`);
   $('#find')?.addEventListener('input', (e) => { find = e.target.value; render($('.docs'), draw()); });
 }
 function docView(d) {
-  render(app, h`<div class="shell"><header class="top"><a class="icon-btn" href="#/" aria-label="All scans">${icon('left')}</a><input class="title" value="${d.name}" aria-label="Name" maxlength="80">${canShare() ? h`<button class="btn" data-do="share" aria-label="Share">${icon('share')}<span class="lbl">Share</span></button>` : ''}<button class="btn primary" data-do="pdf" ${d.pages.length ? '' : 'disabled'}>${icon('pdf')}Save PDF</button><button class="icon-btn" data-do="docmenu" aria-label="More">${icon('more')}</button></header>
+  render(app, h`<div class="shell"><header class="top"><a class="icon-btn" href="#/" aria-label="All scans">${icon('left')}</a><input class="title" value="${d.name}" aria-label="Name" maxlength="80"><button class="btn" data-do="words" aria-label="Read text">${icon('text')}<span class="lbl">Read text</span></button>${canShare() ? h`<button class="btn" data-do="share" aria-label="Share">${icon('share')}<span class="lbl">Share</span></button>` : ''}<button class="btn primary" data-do="pdf" ${d.pages.length ? '' : 'disabled'}>${icon('pdf')}Save PDF</button><button class="icon-btn" data-do="docmenu" aria-label="More">${icon('more')}</button></header>
     <main class="bed">${ruler()}<div class="pages">${d.pages.map((id, i) => { const p = pages.get(id); return h`<div class="page" data-id="${id}"><button class="pg" data-page="${id}" aria-label="Edit page ${i + 1}"><img src="${url(p, 'thumb')}" alt=""></button><div class="bar"><span class="num">${i + 1}</span><span><button class="icon-btn grip" data-grip aria-label="Move page ${i + 1}. Use the arrow keys." title="Drag to reorder">${icon('hand')}</button><button class="icon-btn" data-pagemenu="${id}" aria-label="Page ${i + 1} options">${icon('more')}</button></span></div></div>`; })}<button class="addpg" data-do="addpages">${icon('plus')}Add pages</button></div></main></div>`);
   $('.title').addEventListener('change', (e) => { d.name = e.target.value.trim() || d.name; e.target.value = d.name; saveDoc(d); });
   $('.title').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
@@ -69,7 +70,7 @@ function docView(d) {
 const here = () => docs.get(location.hash.split('/')[2]);
 async function buildPdf(d) {
   const list = [];
-  for (const id of d.pages) { const p = pages.get(id); list.push(p.mode === 'bw' ? await call('bits', { source: p.out }) : { w: p.w, h: p.h, jpeg: new Uint8Array(await p.out.arrayBuffer()) }); }
+  for (const id of d.pages) { const p = pages.get(id); list.push({ ...(p.mode === 'bw' ? await call('bits', { source: p.out }) : { w: p.w, h: p.h, jpeg: new Uint8Array(await p.out.arrayBuffer()) }), lines: p.lines }); }
   return makePdf(list, { title: d.name, paper: prefs.paper });
 }
 const fileName = (d, ext) => `${d.name.replace(/[\\/:*?"<>|]/g, '-').trim() || 'Scan'}.${ext}`;
@@ -89,6 +90,50 @@ function dragPage(e, grip) {
   const move = (ev) => { const over = document.elementsFromPoint(ev.clientX, ev.clientY).find((x) => x.classList?.contains('page') && x !== el); if (!over) return; const list = $$('.page', box); if (list.indexOf(over) > list.indexOf(el)) over.after(el); else over.before(el); };
   const end = () => { grip.removeEventListener('pointermove', move); el.classList.remove('drag'); d.pages = $$('.page', box).map((x) => x.dataset.id); saveDoc(d); docView(d); };
   grip.addEventListener('pointermove', move); grip.addEventListener('lostpointercapture', end, { once: true });
+}
+
+/* ---------- Words ---------- */
+async function words(d) {
+  let open = true; const todo = d.pages.filter((id) => !pages.get(id).lines);
+  const sh = sheet({ title: 'Text in this scan', className: 'wide', body: h`<div id="wb"></div>`, onClose: () => { open = false; } }); const body = $('#wb', sh.el);
+  if (todo.length) {
+    render(body, h`<p id="ws" role="status">Getting ready</p><div class="track"><i></i></div><p class="muted" style="margin-top:12px">Your pages stay on this device. The first time, Flatbed fetches its reader (about 7 MB), then works offline.</p>`);
+    for (const [i, id] of todo.entries()) {
+      const p = pages.get(id); const rev = p.rev;
+      try {
+        const lines = await read(p.out, (s) => { if (!open) return; $('#ws', body).textContent = s.loading ? 'Getting the reader' : todo.length > 1 ? `Reading page ${i + 1} of ${todo.length}` : 'Reading the page'; $('.track i', body).style.width = `${((i + (s.part || 0)) / todo.length) * 100}%`; });
+        if (pages.get(id) === p && p.rev === rev) { p.lines = lines; await savePage(p); }
+      } catch { if (open) render(body, h`<p>${navigator.onLine ? 'The text couldn’t be read in this browser. It needs a recent version of Chrome, Edge, Firefox or Safari.' : 'You’re offline. Connect once to fetch the reader, and it will work offline after that.'}</p>`); return; }
+      if (!open) return;
+    }
+  }
+  const text = d.pages.map((id) => plainText(pages.get(id)?.lines)).filter(Boolean).join('\n\n');
+  if (!text) { render(body, h`<p>No text found. Reading works best on printed English, with the page flat and in focus.</p>`); return; }
+  render(body, h`<textarea id="wt" rows="14" aria-label="Text" spellcheck="false">${text}</textarea><p class="muted" style="margin:8px 0 14px">PDFs you save can now be searched, and you can copy text from them.</p><div class="row wrap"><button class="btn primary" data-w="copy">${icon('copy')}Copy</button><button class="btn" data-w="save">Save as text</button></div>`);
+  body.addEventListener('click', async (e) => { const w = e.target.closest('[data-w]')?.dataset.w; const t = $('#wt', body); if (w === 'copy') { try { await navigator.clipboard.writeText(t.value); toast('Copied'); } catch { t.select(); toast('Press Ctrl C to copy'); } } if (w === 'save') download(fileName(d, 'txt'), t.value, 'text/plain'); });
+}
+
+/* ---------- Backup ---------- */
+const toUrl = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+/** The original photos and what was done to them. Restoring scans them again, which keeps the file small. */
+async function backup() {
+  const out = []; for (const d of docs.values()) { const list = []; for (const id of d.pages) { const { src, quad, found, mode, tone, rot, lines } = pages.get(id); list.push({ id, quad, found, mode, tone, rot, lines: lines || null, photo: await toUrl(src) }); } out.push({ ...d, pages: list }); }
+  download(`flatbed-backup-${toKey(new Date())}.json`, JSON.stringify({ app: 'flatbed', v: 1, docs: out }), 'application/json');
+}
+async function restore() {
+  const [f] = await pickFiles('.json,application/json'); if (!f) return; let data;
+  try { data = JSON.parse(await f.text()); if (data.app !== 'flatbed' || !Array.isArray(data.docs)) throw new Error(); } catch { toast('That isn’t a Flatbed backup'); return; }
+  let n = 0; let bad = 0; beam(true);
+  for (const x of data.docs) {
+    const d = { id: String(x.id), name: String(x.name || 'Scan').slice(0, 80), created: Number(x.created) || Date.now(), pages: [] };
+    for (const y of x.pages || []) try {
+      if (!/^data:image\//.test(y.photo)) throw new Error(); const quad = (y.quad || FULL).map((c) => [clamp(Number(c[0]), 0, 1), clamp(Number(c[1]), 0, 1)]); if (quad.length !== 4 || !convex(quad)) throw new Error();
+      const p = { id: String(y.id), src: await (await fetch(y.photo)).blob(), quad, found: !!y.found, seen: true, mode: MODES.some(([k]) => k === y.mode) ? y.mode : 'clean', tone: clamp(Number(y.tone) || 0, -1, 1), rot: (Number(y.rot) || 0) % 4 };
+      await develop(p); if (Array.isArray(y.lines)) { p.lines = y.lines; await savePage(p); } d.pages.push(p.id);
+    } catch { bad += 1; }
+    if (d.pages.length) { await saveDoc(d); n += 1; }
+  }
+  beam(false); route(); toast(`${plural(n, 'scan')} restored${bad ? `. ${plural(bad, 'page')} couldn’t be read` : ''}`);
 }
 
 /* ---------- Page editor ---------- */
@@ -165,13 +210,13 @@ async function shoot() {
 function stopCam() { cam?.stream?.getTracks().forEach((t) => t.stop()); cam = null; }
 
 function settings() {
-  const sh = sheet({ title: 'Settings', body: h`<div class="settings"><div class="setting"><b>Theme</b>${segmented('theme', prefs.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="setting"><div><b>PDF paper</b><p>“Match” makes each sheet the shape of its scan.</p></div>${segmented('paper', prefs.paper, [['a4', 'A4'], ['letter', 'Letter'], ['fit', 'Match']])}</div><div class="setting"><b>New pages are</b>${segmented('mode', prefs.mode, [['clean', 'Colour'], ['grey', 'Grey'], ['bw', 'B&W'], ['photo', 'Photo']])}</div><div class="setting"><div><b>Where scans live</b><p>Only in this browser. Clearing its data deletes them, so save a PDF of anything that matters.</p></div></div></div>` });
-  sh.el.addEventListener('click', (e) => { const b = e.target.closest('[data-seg]'); if (!b) return; setPref(b.dataset.seg, b.dataset.value); $$(`[data-seg=${b.dataset.seg}]`, sh.el).forEach((y) => y.setAttribute('aria-pressed', y === b)); applyTheme(prefs.theme); });
+  const sh = sheet({ title: 'Settings', body: h`<div class="settings"><div class="setting"><b>Theme</b>${segmented('theme', prefs.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="setting"><div><b>PDF paper</b><p>“Match” makes each sheet the shape of its scan.</p></div>${segmented('paper', prefs.paper, [['a4', 'A4'], ['letter', 'Letter'], ['fit', 'Match']])}</div><div class="setting"><b>New pages are</b>${segmented('mode', prefs.mode, [['clean', 'Colour'], ['grey', 'Grey'], ['bw', 'B&W'], ['photo', 'Photo']])}</div><div class="setting"><div><b>Where scans live</b><p>Only in this browser. Clearing its data deletes them, so keep a copy of anything that matters.</p></div><div class="row"><button class="btn small" data-x="backup" ${docs.size ? '' : 'disabled'}>Back up</button><button class="btn small" data-x="restore">Restore</button></div></div></div>` });
+  sh.el.addEventListener('click', (e) => { const x = e.target.closest('[data-x]')?.dataset.x; if (x) { sh.close(); (x === 'backup' ? backup : restore)(); return; } const b = e.target.closest('[data-seg]'); if (!b) return; setPref(b.dataset.seg, b.dataset.value); $$(`[data-seg=${b.dataset.seg}]`, sh.el).forEach((y) => y.setAttribute('aria-pressed', y === b)); applyTheme(prefs.theme); });
 }
 
 /* ---------- Events ---------- */
 const act = {
-  settings, scan: () => go('scan'), import: async () => { const d = cam ? docs.get(cam.id) : null; const f = await pickFiles('image/*', { multiple: true }); if (f.length) addFiles(f, d); }, sample: async () => { beam(true); await new Promise((r) => { setTimeout(r, 60); }); addFiles([new File([await samplePhoto()], 'sample.jpg', { type: 'image/jpeg' })]); },
+  settings, words: () => words(here()), scan: () => go('scan'), import: async () => { const d = cam ? docs.get(cam.id) : null; const f = await pickFiles('image/*', { multiple: true }); if (f.length) addFiles(f, d); }, sample: async () => { beam(true); await new Promise((r) => { setTimeout(r, 60); }); addFiles([new File([await samplePhoto()], 'sample.jpg', { type: 'image/jpeg' })]); },
   addpages: (t) => menu(t, [{ label: 'Scan with the camera', icon: 'camera', run: () => go(`scan/${here().id}`) }, { label: 'Import photos', icon: 'image', run: async () => addFiles(await pickFiles('image/*', { multiple: true }), here()) }]),
   pdf: () => { const d = here(); return busy(async () => { download(fileName(d, 'pdf'), await buildPdf(d), 'application/pdf'); toast('PDF saved'); }); },
   share: async () => { const d = here(); const bytes = await busy(() => buildPdf(d)); if (bytes) navigator.share({ files: [new File([bytes], fileName(d, 'pdf'), { type: 'application/pdf' })], title: d.name }).catch(() => {}); },

@@ -26,6 +26,7 @@ Scanner apps ask you to upload your bank letters, then put a watermark on them. 
 - **Corners you can fix.** Drag them with a magnifier, or use the arrow keys.
 - **Many pages.** Add, drag to reorder, rotate and delete, with undo.
 - **Small, sharp PDFs.** Black and white pages are stored as single bits, not as a blurry JPEG. A4, Letter, or paper that matches the page.
+- **Reads the text.** Copy the words out, save them as a file, and get PDFs you can search. It runs on your device.
 - **Share** straight to another app where the browser allows it, or save pages as pictures.
 - **Private.** Works offline, with no account and no watermark.
 
@@ -34,6 +35,7 @@ Scanner apps ask you to upload your bank letters, then put a watermark on them. 
 <img src="docs/screenshots/edges.png.png" width="49%" alt="Adjusting a corner under the magnifier">
 <img src="docs/screenshots/page.png.png" width="49%" alt="The same photo, flattened and cleaned">
 <img src="docs/screenshots/empty.png.png" width="49%" alt="An empty scanner">
+<img src="docs/screenshots/words.png.png" width="49%" alt="Text read from a page">
 <img src="docs/screenshots/library.png.png" width="49%" alt="All scans">
 <img src="docs/screenshots/phone-page.png.png" width="24%" alt="A page on a phone">
 <img src="docs/screenshots/phone-edges.png.png" width="24%" alt="Adjusting edges on a phone">
@@ -46,15 +48,20 @@ Scanner apps ask you to upload your bank letters, then put a watermark on them. 
 - `js/geometry.js` has the perspective sums. The page's real proportions come from its four corners, using the method in Zhang and He's whiteboard-scanning paper.
 - `js/filters.js` estimates how bright the paper is across the page and divides it out. Black and white compares each pixel with the average around it.
 - `js/pdf.js` writes the PDF by hand in a few dozen lines.
+- `js/ocr.js` loads [Tesseract](https://github.com/naptha/tesseract.js) from `vendor/ocr/` when you first ask for text, about 7 MB, and keeps it for offline use. It's the only code here that isn't the app's own.
 - `js/worker.js` runs all of that off the main thread.
 
 The tests make up photos, tilted, angled, dim, faint and dark on light, and check that every corner is found to within 2% of the picture's width.
 
+## Shortcuts
+
+In the page view, `←` and `→` change page, `R` rotates and `Esc` goes back. In the camera, `Space` takes the photo. Corners and page order can be moved with the arrow keys.
+
 ## Limits
 
-- There's no text recognition, so PDFs hold pictures of text.
+- Text reading knows printed English. Handwriting and other languages come out badly, and it needs a browser from the last few years.
 - A page the same colour as the table, or one that runs off the photo, may need its corners set by hand.
-- Scans live in this browser. Clearing site data deletes them, so save a PDF of anything that matters.
+- Scans live in this browser. Clearing site data deletes them, so save a PDF or make a backup in Settings.
 - The camera needs `https://` or `localhost`.
 
 ## Run it locally
