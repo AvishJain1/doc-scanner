@@ -22,5 +22,5 @@ export async function samplePhoto() {
     if (u >= 0 && v >= 0 && u < 999 && v < 1413) { const j = ((v | 0) * 1000 + (u | 0)) * 4; r = page[j]; gg = page[j + 1]; b = page[j + 2]; } else { const plank = Math.floor((x + y * 0.04) / 260); const grain = Math.sin(x * 0.16 + Math.sin(y * 0.006 + plank * 2) * 7) * 6 + Math.sin(plank * 7.3) * 9; const near = Math.max(0, 1 - Math.hypot(Math.max(0, -u, u - 1000), Math.max(0, -v, v - 1414)) / 46) * 30; r = 122 + grain - near; gg = 84 + grain * 0.8 - near; b = 58 + grain * 0.6 - near; }
     d[i] = r * lamp + noise; d[i + 1] = gg * lamp * 0.94 + noise; d[i + 2] = b * lamp * 0.8 + noise; d[i + 3] = 255;
   }
-  g.putImageData(img, 0, 0); return new Promise((ok) => { c.toBlob(ok, 'image/jpeg', 0.92); });
+  g.putImageData(img, 0, 0); return (await fetch(c.toDataURL('image/jpeg', 0.92))).blob();
 }

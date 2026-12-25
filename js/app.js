@@ -201,7 +201,7 @@ async function watch(me, v) {
 async function shoot() {
   const me = cam; const v = $('.cam video'); if (!me?.stream || me.busy) return; me.busy = true; me.armed = false; $('.lens').classList.add('flash'); setTimeout(() => $('.lens')?.classList.remove('flash'), 260); $('#say').textContent = 'Scanning'; navigator.vibrate?.(20);
   try {
-    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); const blob = await new Promise((r) => { c.toBlob(r, 'image/jpeg', 0.93); });
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); const blob = await (await fetch(c.toDataURL('image/jpeg', 0.93))).blob();
     const d = docs.get(me.id) || await newDoc(); me.id = d.id; const p = await addPhoto(d, blob); me.n += 1;
     if (cam === me) { render($('.cam .last'), h`<img src="${url(p, 'thumb')}" alt="">`); const b = $('.cam .btn.primary'); b.hidden = false; b.textContent = `Done (${me.n})`; }
   } catch { toast('That photo didn’t work. Try again.'); }

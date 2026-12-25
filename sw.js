@@ -1,6 +1,6 @@
 // Offline support: cache the whole app on install and serve it from the cache.
 // Change VERSION whenever a file changes, so installed copies pick up the update.
-const VERSION = 'flatbed-54bea6e7';
+const VERSION = 'flatbed-9fd3536e';
 const PREFIX = 'flatbed-';
 const EXTRAS = `${PREFIX}extras-f601587d`;
 const SHELL = [
