@@ -30,6 +30,8 @@ Scanner apps ask you to upload your bank letters, then put a watermark on them. 
 - **Share** straight to another app where the browser allows it, or save pages as pictures.
 - **Private.** Works offline, with no account and no watermark.
 
+New here? A guided tour starts the first time you open it, and lives in Settings after that.
+
 ## Screenshots
 
 <img src="docs/screenshots/edges.png" width="49%" alt="Adjusting a corner under the magnifier">

@@ -6,6 +6,8 @@ import { makePdf } from './pdf.js';
 import { read, plainText } from './ocr.js';
 import { convex, dist } from './geometry.js';
 import { samplePhoto } from './sample.js';
+import { setupTour, tourRow } from './tour.js';
+import { TOUR } from './steps.js';
 
 const db = openDb('flatbed', ['docs', 'pages']);
 const app = $('#app');
@@ -210,7 +212,7 @@ async function shoot() {
 function stopCam() { cam?.stream?.getTracks().forEach((t) => t.stop()); cam = null; }
 
 function settings() {
-  const sh = sheet({ title: 'Settings', body: h`<div class="settings"><div class="setting"><b>Theme</b>${segmented('theme', prefs.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="setting"><div><b>PDF paper</b><p>“Match” makes each sheet the shape of its scan.</p></div>${segmented('paper', prefs.paper, [['a4', 'A4'], ['letter', 'Letter'], ['fit', 'Match']])}</div><div class="setting"><b>New pages are</b>${segmented('mode', prefs.mode, [['clean', 'Colour'], ['grey', 'Grey'], ['bw', 'B&W'], ['photo', 'Photo']])}</div><div class="setting"><div><b>Where scans live</b><p>Only in this browser. Clearing its data deletes them, so keep a copy of anything that matters.</p></div><div class="row"><button class="btn small" data-x="backup" ${docs.size ? '' : 'disabled'}>Back up</button><button class="btn small" data-x="restore">Restore</button></div></div></div>` });
+  const sh = sheet({ title: 'Settings', body: h`<div class="settings">${tourRow}<div class="setting"><b>Theme</b>${segmented('theme', prefs.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="setting"><div><b>PDF paper</b><p>“Match” makes each sheet the shape of its scan.</p></div>${segmented('paper', prefs.paper, [['a4', 'A4'], ['letter', 'Letter'], ['fit', 'Match']])}</div><div class="setting"><b>New pages are</b>${segmented('mode', prefs.mode, [['clean', 'Colour'], ['grey', 'Grey'], ['bw', 'B&W'], ['photo', 'Photo']])}</div><div class="setting"><div><b>Where scans live</b><p>Only in this browser. Clearing its data deletes them, so keep a copy of anything that matters.</p></div><div class="row"><button class="btn small" data-x="backup" ${docs.size ? '' : 'disabled'}>Back up</button><button class="btn small" data-x="restore">Restore</button></div></div></div>` });
   sh.el.addEventListener('click', (e) => { const x = e.target.closest('[data-x]')?.dataset.x; if (x) { sh.close(); (x === 'backup' ? backup : restore)(); return; } const b = e.target.closest('[data-seg]'); if (!b) return; setPref(b.dataset.seg, b.dataset.value); $$(`[data-seg=${b.dataset.seg}]`, sh.el).forEach((y) => y.setAttribute('aria-pressed', y === b)); applyTheme(prefs.theme); });
 }
 
@@ -263,4 +265,5 @@ try {
   for (const d of await db.all('docs')) { d.pages = d.pages.filter((id) => pages.has(id)); if (d.pages.length) docs.set(d.id, d); else db.del('docs', d.id); }
 } catch { toast('This browser is blocking storage, so scans won’t be kept.', { timeout: 9000 }); }
 route();
+setupTour(TOUR);
 registerServiceWorker();

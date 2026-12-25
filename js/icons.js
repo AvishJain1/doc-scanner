@@ -9,6 +9,7 @@ export const ICONS = {
   trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
   edit: '<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/>',
   more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" fill="currentColor"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4 3.5 3 3-2.5 5 4"/>',
   camera: '<path d="M4 7.5h4L9.5 5h5L16 7.5h4v11.5H4z"/><circle cx="12" cy="13" r="3.5"/>',
   rotate: '<path d="M19.5 12a7.5 7.5 0 11-2.3-5.4L20 9.5M20 4v5.5h-5.5"/>',
@@ -17,6 +18,7 @@ export const ICONS = {
   hand: '<path d="M8 12V6.5a1.5 1.5 0 013 0V11 5a1.5 1.5 0 013 0v6-4.5a1.5 1.5 0 013 0V15c0 3.5-2 6-5.5 6-3 0-4.5-1.5-6-4.5L4 13.5c-.6-1.4 1.2-2.3 2.1-1.2z"/>',
   text: '<path d="M5 7V5h14v2M12 5v14M9.5 19h5"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V4H4v12h4"/>',
+  back: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>',
   fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   group: '<path d="M8 8h5v5H8zM12 12h5v5h-5z"/><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>',
 };
