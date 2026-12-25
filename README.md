@@ -10,7 +10,7 @@ Free, works offline, installs to your home screen, and needs no account.
 
 [**Open Flatbed →**](https://avishjain1.github.io/doc-scanner/)
 
-<img src="docs/screenshots/document.png.png" width="760" alt="A document on the glass">
+<img src="docs/screenshots/document.png" width="760" alt="A document on the glass">
 
 </div>
 
@@ -32,13 +32,13 @@ Scanner apps ask you to upload your bank letters, then put a watermark on them. 
 
 ## Screenshots
 
-<img src="docs/screenshots/edges.png.png" width="49%" alt="Adjusting a corner under the magnifier">
-<img src="docs/screenshots/page.png.png" width="49%" alt="The same photo, flattened and cleaned">
-<img src="docs/screenshots/empty.png.png" width="49%" alt="An empty scanner">
-<img src="docs/screenshots/words.png.png" width="49%" alt="Text read from a page">
-<img src="docs/screenshots/library.png.png" width="49%" alt="All scans">
-<img src="docs/screenshots/phone-page.png.png" width="24%" alt="A page on a phone">
-<img src="docs/screenshots/phone-edges.png.png" width="24%" alt="Adjusting edges on a phone">
+<img src="docs/screenshots/edges.png" width="49%" alt="Adjusting a corner under the magnifier">
+<img src="docs/screenshots/page.png" width="49%" alt="The same photo, flattened and cleaned">
+<img src="docs/screenshots/empty.png" width="49%" alt="An empty scanner">
+<img src="docs/screenshots/words.png" width="49%" alt="Text read from a page">
+<img src="docs/screenshots/library.png" width="49%" alt="All scans">
+<img src="docs/screenshots/phone-page.png" width="24%" alt="A page on a phone">
+<img src="docs/screenshots/phone-edges.png" width="24%" alt="Adjusting edges on a phone">
 
 "Try a sample" on the first screen gives you a photographed letter to play with, no camera needed.
 
